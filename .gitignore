@@ -1,0 +1,27 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment & Secrets
+.env
+*.env
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Environment & Secrets
+.env
+*.env
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
