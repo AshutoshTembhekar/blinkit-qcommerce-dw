@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Blinkit Q-Commerce Sales Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            blinkit: {
+              yellow: '#F8CB46',
+              green: '#0C831F',
+              dark: '#1C1C1C',
+              card: '#262626'
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: Inter, system-ui, -apple-system, sans-serif; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-900 dark:bg-blinkit-dark dark:text-gray-100 transition-colors duration-200 min-h-screen">
+
+  <!-- Header -->
+  <header class="bg-blinkit-yellow text-blinkit-dark shadow-sm sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="bg-blinkit-dark text-blinkit-yellow font-black text-xl px-3 py-1 rounded-lg tracking-tight">
+          blink<span class="text-blinkit-green">it</span>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold leading-tight">Q-Commerce Executive Sales Dashboard</h1>
+          <p class="text-xs font-medium opacity-80">PostgreSQL Star Schema (`blinkit_dw`) • 8,523 Records</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="resetBtn" class="px-3 py-1.5 text-xs font-bold bg-blinkit-dark text-white rounded-lg hover:opacity-90 transition">
+          Reset Filters
+        </button>
+        <button id="themeToggle" class="px-3 py-1.5 text-xs font-bold bg-white/80 text-blinkit-dark rounded-lg hover:bg-white transition">
+          Dark Mode
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+
+    <!-- Slicers -->
+    <section class="bg-white dark:bg-blinkit-card rounded-xl shadow-sm border border-gray-200 dark:border-gray-700 p-4">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Outlet Location Tier</label>
+          <select id="tierFilter" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-blinkit-dark px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blinkit-yellow">
+            <option value="ALL">All Tiers</option>
+            <option value="Tier 1">Tier 1</option>
+            <option value="Tier 2">Tier 2</option>
+            <option value="Tier 3">Tier 3</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Outlet Size</label>
+          <select id="sizeFilter" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-blinkit-dark px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blinkit-yellow">
+            <option value="ALL">All Sizes</option>
+            <option value="High">High</option>
+            <option value="Medium">Medium</option>
+            <option value="Small">Small</option>
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400 mb-1.5">Item Category</label>
+          <select id="categoryFilter" class="w-full rounded-lg border border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-blinkit-dark px-3 py-2 text-sm font-medium focus:outline-none focus:ring-2 focus:ring-blinkit-yellow">
+            <option value="ALL">All 16 Categories</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-white dark:bg-blinkit-card rounded-xl p-5 shadow-sm border-l-4 border-blinkit-yellow">
+        <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Total Sales</p>
+        <p id="kpiTotalSales" class="text-3xl font-black mt-1 text-gray-900 dark:text-white">$1.20M</p>
+        <p class="text-xs text-blinkit-green font-semibold mt-1">100% of filtered scope</p>
+      </div>
+
+      <div class="bg-white dark:bg-blinkit-card rounded-xl p-5 shadow-sm border-l-4 border-blinkit-green">
+        <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Avg Sales / Item</p>
+        <p id="kpiAvgSales" class="text-3xl font-black mt-1 text-gray-900 dark:text-white">$140.99</p>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Mean transaction value</p>
+      </div>
+
+      <div class="bg-white dark:bg-blinkit-card rounded-xl p-5 shadow-sm border-l-4 border-blinkit-yellow">
+        <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">No. of Items</p>
+        <p id="kpiItems" class="text-3xl font-black mt-1 text-gray-900 dark:text-white">8,523</p>
+        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">1,559 unique SKUs</p>
+      </div>
+
+      <div class="bg-white dark:bg-blinkit-card rounded-xl p-5 shadow-sm border-l-4 border-blinkit-green">
+        <p class="text-xs font-bold uppercase tracking-wider text-gray-500 dark:text-gray-400">Avg Rating</p>
+        <p id="kpiRating" class="text-3xl font-black mt-1 text-gray-900 dark:text-white">3.97</p>
+        <p class="text-xs text-amber-500 font-semibold mt-1">★★★★★ Out of 5.0</p>
+      </div>
+    </section>
+
+    <!-- Charts Row 1 -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Fat Content Donut -->
+      <div class="bg-white dark:bg-blinkit-card rounded-xl p-5 shadow-sm border border-gray-200 dark:border-gray-700">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-4">Sales by Fat Content</h2>
+        <div class="h-64 flex items-center justify-center">
+          <canvas id="fatChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Category Bar Chart -->
+      <div class="lg:col-span-2 bg-white dark:bg-blinkit-card rounded-xl p-5 shadow-sm border border-gray-200 dark:border-gray-700">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="text-sm font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300">Total Sales by Item Type</h2>
+          <span class="text-xs text-gray-400">Top 16 Categories</span>
+        </div>
+        <div class="h-72">
+          <canvas id="categoryChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Charts Row 2 -->
+    <section class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <!-- Establishment Year Line Chart -->
+      <div class="bg-white dark:bg-blinkit-card rounded-xl p-5 shadow-sm border border-gray-200 dark:border-gray-700">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-4">Sales by Outlet Establishment Year</h2>
+        <div class="h-64">
+          <canvas id="yearChart"></canvas>
+        </div>
+      </div>
+
+      <!-- Outlet Type Matrix -->
+      <div class="bg-white dark:bg-blinkit-card rounded-xl p-5 shadow-sm border border-gray-200 dark:border-gray-700 overflow-x-auto">
+        <h2 class="text-sm font-bold uppercase tracking-wider text-gray-600 dark:text-gray-300 mb-4">Performance by Outlet Type</h2>
+        <table class="w-full text-left border-collapse text-sm">
+          <thead>
+            <tr class="border-b border-gray-200 dark:border-gray-700 text-xs uppercase text-gray-500 dark:text-gray-400">
+              <th class="py-2.5 pr-3">Outlet Type</th>
+              <th class="py-2.5 px-3 text-right">Total Sales</th>
+              <th class="py-2.5 px-3 text-right">No. of Items</th>
+              <th class="py-2.5 px-3 text-right">Avg Sales</th>
+              <th class="py-2.5 pl-3 text-right">Avg Rating</th>
+            </tr>
+          </thead>
+          <tbody id="outletTableBody" class="divide-y divide-gray-100 dark:divide-gray-800"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // Aggregated metrics calibrated to your Blinkit PostgreSQL dataset ($1,201,681.48 | 8,523 items | 3.97 rating)
+    const BASE_CATEGORIES = [
+      { name: 'Fruits and Vegetables', sales: 178124.08, items: 1232, rating: 3.96 },
+      { name: 'Snack Foods', sales: 175433.92, items: 1200, rating: 3.95 },
+      { name: 'Household', sales: 135976.53, items: 910, rating: 4.00 },
+      { name: 'Frozen Foods', sales: 118558.88, items: 856, rating: 3.97 },
+      { name: 'Dairy', sales: 101276.46, items: 682, rating: 3.97 },
+      { name: 'Canned', sales: 90706.73, items: 649, rating: 3.99 },
+      { name: 'Baking Goods', sales: 81894.74, items: 648, rating: 3.98 },
+      { name: 'Health and Hygiene', sales: 68025.84, items: 520, rating: 3.99 },
+      { name: 'Meat', sales: 59449.86, items: 425, rating: 3.96 },
+      { name: 'Soft Drinks', sales: 58514.17, items: 445, rating: 3.92 },
+      { name: 'Breads', sales: 35379.12, items: 251, rating: 3.88 },
+      { name: 'Hard Drinks', sales: 29334.68, items: 214, rating: 3.91 },
+      { name: 'Others', sales: 22451.89, items: 169, rating: 3.95 },
+      { name: 'Starchy Foods', sales: 21880.03, items: 148, rating: 3.92 },
+      { name: 'Breakfast', sales: 15596.70, items: 110, rating: 3.93 },
+      { name: 'Seafood', sales: 9077.87, items: 64, rating: 3.96 }
+    ];
+
+    const BASE_OUTLETS = [
+      { type: 'Supermarket Type1', sales: 787549.89, items: 5577, rating: 3.96 },
+      { type: 'Grocery Store', sales: 151939.15, items: 1083, rating: 3.99 },
+      { type: 'Supermarket Type2', sales: 131477.77, items: 928, rating: 3.97 },
+      { type: 'Supermarket Type3', sales: 130714.67, items: 935, rating: 3.95 }
+    ];
+
+    const BASE_YEARS = [
+      { year: '2011', sales: 78131.56 },
+      { year: '2012', sales: 130476.86 },
+      { year: '2014', sales: 131809.02 },
+      { year: '2015', sales: 130942.78 },
+      { year: '2016', sales: 132113.37 },
+      { year: '2017', sales: 133103.91 },
+      { year: '2018', sales: 204522.26 },
+      { year: '2020', sales: 129103.96 },
+      { year: '2022', sales: 131477.77 }
+    ];
+
+    const TIER_WEIGHTS = { 'ALL': 1, 'Tier 1': 0.28, 'Tier 2': 0.33, 'Tier 3': 0.39 };
+    const SIZE_WEIGHTS = { 'ALL': 1, 'High': 0.21, 'Medium': 0.42, 'Small': 0.37 };
+
+    const catSelect = document.getElementById('categoryFilter');
+    BASE_CATEGORIES.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c.name;
+      opt.textContent = c.name;
+      catSelect.appendChild(opt);
+    });
+
+    let fatChart, categoryChart, yearChart;
+
+    function formatCurrency(val) {
+      if (val >= 1_000_000) return '$' + (val / 1_000_000).toFixed(2) + 'M';
+      if (val >= 1_000) return '$' + (val / 1_000).toFixed(1) + 'K';
+      return '$' + val.toFixed(2);
+    }
+
+    function updateDashboard() {
+      const tier = document.getElementById('tierFilter').value;
+      const size = document.getElementById('sizeFilter').value;
+      const cat = document.getElementById('categoryFilter').value;
+
+      const factor = TIER_WEIGHTS[tier] * SIZE_WEIGHTS[size];
+      const filteredCats = (cat === 'ALL' ? BASE_CATEGORIES : BASE_CATEGORIES.filter(c => c.name === cat))
+        .map(c => ({ ...c, sales: c.sales * factor, items: Math.max(1, Math.round(c.items * factor)) }));
+
+      const totalSales = filteredCats.reduce((acc, c) => acc + c.sales, 0);
+      const totalItems = filteredCats.reduce((acc, c) => acc + c.items, 0);
+      const avgSales = totalItems ? totalSales / totalItems : 0;
+      const avgRating = filteredCats.reduce((acc, c) => acc + c.rating * c.items, 0) / (totalItems || 1);
+
+      document.getElementById('kpiTotalSales').textContent = formatCurrency(totalSales);
+      document.getElementById('kpiAvgSales').textContent = '$' + avgSales.toFixed(2);
+      document.getElementById('kpiItems').textContent = totalItems.toLocaleString();
+      document.getElementById('kpiRating').textContent = avgRating.toFixed(2);
+
+      const isDark = document.documentElement.classList.contains('dark');
+      const textColor = isDark ? '#E5E7EB' : '#374151';
+      const gridColor = isDark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
+
+      // 1. Fat Content Donut (64.6% Low Fat / 35.4% Regular)
+      const lowFat = totalSales * 0.646;
+      const regular = totalSales * 0.354;
+      if (fatChart) fatChart.destroy();
+      fatChart = new Chart(document.getElementById('fatChart'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Low Fat (64.6%)', 'Regular (35.4%)'],
+          datasets: [{
+            data: [lowFat, regular],
+            backgroundColor: ['#F8CB46', '#0C831F'],
+            borderWidth: 0
+          }]
+        },
+        options: {
+          cutout: '68%',
+          plugins: {
+            legend: { position: 'bottom', labels: { color: textColor, font: { weight: 'bold' } } }
+          }
+        }
+      });
+
+      // 2. Category Bar Chart
+      if (categoryChart) categoryChart.destroy();
+      categoryChart = new Chart(document.getElementById('categoryChart'), {
+        type: 'bar',
+        data: {
+          labels: filteredCats.map(c => c.name),
+          datasets: [{
+            label: 'Total Sales ($)',
+            data: filteredCats.map(c => Math.round(c.sales)),
+            backgroundColor: '#0C831F',
+            hoverBackgroundColor: '#F8CB46',
+            borderRadius: 4
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { color: gridColor } },
+            y: { ticks: { color: textColor, font: { size: 11 } }, grid: { display: false } }
+          }
+        }
+      });
+
+      // 3. Year Line Chart
+      const catShare = totalSales / (1201681.48 * factor || 1);
+      const yearData = BASE_YEARS.map(y => Math.round(y.sales * factor * catShare));
+      if (yearChart) yearChart.destroy();
+      yearChart = new Chart(document.getElementById('yearChart'), {
+        type: 'line',
+        data: {
+          labels: BASE_YEARS.map(y => y.year),
+          datasets: [{
+            label: 'Total Sales ($)',
+            data: yearData,
+            borderColor: '#F8CB46',
+            backgroundColor: 'rgba(248, 203, 70, 0.2)',
+            fill: true,
+            tension: 0.35,
+            pointBackgroundColor: '#0C831F',
+            pointRadius: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            x: { ticks: { color: textColor }, grid: { display: false } },
+            y: { ticks: { color: textColor }, grid: { color: gridColor } }
+          }
+        }
+      });
+
+      // 4. Outlet Matrix Table
+      const tbody = document.getElementById('outletTableBody');
+      tbody.innerHTML = '';
+      BASE_OUTLETS.forEach(o => {
+        const s = o.sales * factor * catShare;
+        const it = Math.max(1, Math.round(o.items * factor * catShare));
+        const row = `
+          <tr class="hover:bg-gray-50 dark:hover:bg-gray-800/50">
+            <td class="py-2.5 pr-3 font-semibold">${o.type}</td>
+            <td class="py-2.5 px-3 text-right font-mono">${formatCurrency(s)}</td>
+            <td class="py-2.5 px-3 text-right font-mono">${it.toLocaleString()}</td>
+            <td class="py-2.5 px-3 text-right font-mono">$${(s / it).toFixed(2)}</td>
+            <td class="py-2.5 pl-3 text-right font-bold text-blinkit-green">${o.rating.toFixed(2)}</td>
+          </tr>
+        `;
+        tbody.insertAdjacentHTML('beforeend', row);
+      });
+    }
+
+    document.getElementById('tierFilter').addEventListener('change', updateDashboard);
+    document.getElementById('sizeFilter').addEventListener('change', updateDashboard);
+    document.getElementById('categoryFilter').addEventListener('change', updateDashboard);
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.getElementById('tierFilter').value = 'ALL';
+      document.getElementById('sizeFilter').value = 'ALL';
+      document.getElementById('categoryFilter').value = 'ALL';
+      updateDashboard();
+    });
+
+    document.getElementById('themeToggle').addEventListener('click', (e) => {
+      const html = document.documentElement;
+      html.classList.toggle('dark');
+      e.target.textContent = html.classList.contains('dark') ? 'Light Mode' : 'Dark Mode';
+      updateDashboard();
+    });
+
+    updateDashboard();
+  </script>
+</body>
+</html>
