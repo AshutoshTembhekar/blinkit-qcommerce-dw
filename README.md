@@ -5,8 +5,9 @@
 [![CI](https://github.com/AshutoshTembhekar/blinkit-qcommerce-dw/actions/workflows/ci.yml/badge.svg)](https://github.com/AshutoshTembhekar/blinkit-qcommerce-dw/actions)
 [🌐 **Live Dashboard**](https://ashutoshtembhekar.github.io/blinkit-qcommerce-dw/blinkit_dashboard.html)
 
-<!-- TODO: add a dashboard screenshot or GIF at docs/images/dashboard_preview.png -->
-![Dashboard preview](docs/images/dashboard_preview.png)
+[![Executive Sales Dashboard preview: KPI cards, sales by fat content and category, outlet-type performance](docs/images/dashboard_preview.png)](https://ashutoshtembhekar.github.io/blinkit-qcommerce-dw/blinkit_dashboard.html)
+
+*Click the preview to open the live, interactive dashboard.*
 
 An end-to-end analytics project: a raw CSV of grocery retail sales is cleaned with Python, loaded into a **PostgreSQL star schema**, analysed with **CTEs and window functions**, and reported through **Power BI** and a standalone **web dashboard**.
 
@@ -20,8 +21,10 @@ An end-to-end analytics project: a raw CSV of grocery retail sales is cleaned wi
 |---|---|---|
 | 1 | **Revenue is concentrated in a few categories** | Fruits & Vegetables (~$178K) and Snack Foods (~$175K) make up ~30% of sales; the top 4 categories (adding Household and Frozen Foods) make up 50.6% |
 | 2 | **One outlet format drives most sales** | Supermarket Type 1 contributes ~$787.5K, or 65.5% of $1.20M total |
-| 3 | **Sales per outlet tells the real story** | <!-- TODO: fill after running Query B below --> TBD sales per outlet by format, normalising for outlet count |
+| 3 | **Type 1's lead comes from volume, not higher sales per record** | Average sales per record is almost identical across formats (Supermarket Type 1 $141.21, Grocery Store $140.29, Supermarket Type 2 $141.68), but Type 1 holds 5,577 of 8,523 records (65.4%) |
 | 4 | **Ratings barely vary by outlet format** | Average rating is 3.97 / 5, with formats within 3.95–3.99 |
+
+<!-- TODO: the dashboard screenshot shows Avg Rating 3.96 but this README says 3.97. Check AVG(rating) in SQL and make the dashboard, README and Power BI agree. -->
 
 | KPI | Value |
 |---|---:|
