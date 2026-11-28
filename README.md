@@ -1,181 +1,65 @@
-# ⚡ Blinkit Q-Commerce Data Warehouse & Executive Analytics
+﻿# ⚡ Retail Sales Data Warehouse & Executive Dashboard
 
-> **End-to-End Analytics Project | PostgreSQL · Python · SQL · Power BI · DAX**
+**PostgreSQL · Python · SQL · Power BI · DAX · Chart.js**
 
-> 🌐 **Live Interactive Dashboard:** [Launch Blinkit Executive Dashboard](https://ashutoshtembhekar.github.io/blinkit-qcommerce-dw/blinkit_dashboard.html)
+[![CI](https://github.com/AshutoshTembhekar/blinkit-qcommerce-dw/actions/workflows/ci.yml/badge.svg)](https://github.com/AshutoshTembhekar/blinkit-qcommerce-dw/actions)
+[🌐 **Live Dashboard**](https://ashutoshtembhekar.github.io/blinkit-qcommerce-dw/blinkit_dashboard.html)
+
+<!-- TODO: add a dashboard screenshot or GIF at docs/images/dashboard_preview.png -->
+![Dashboard preview](docs/images/dashboard_preview.png)
+
+An end-to-end analytics project: a raw CSV of grocery retail sales is cleaned with Python, loaded into a **PostgreSQL star schema**, analysed with **CTEs and window functions**, and reported through **Power BI** and a standalone **web dashboard**.
+
+> **Dataset:** Blinkit Grocery sales data (8,523 rows, 1,559 products, 10 outlets), obtained from <!-- TODO: add the exact source, e.g. the Kaggle dataset URL --> [source link]. It is a static snapshot with no order timestamps, so the analysis is about **product and outlet mix, not time trends**.
 
 ---
 
-## 🎯 Project Overview
+## 🔑 Headline Findings
 
-Quick-commerce businesses operate across multiple product categories, outlet formats, and geographic tiers. Understanding sales performance across these dimensions requires more than basic spreadsheet reporting.
+| # | Finding | Evidence |
+|---|---|---|
+| 1 | **Revenue is concentrated in a few categories** | Fruits & Vegetables (~$178K) and Snack Foods (~$175K) make up ~30% of sales; the top 4 categories (adding Household and Frozen Foods) make up 50.6% |
+| 2 | **One outlet format drives most sales** | Supermarket Type 1 contributes ~$787.5K, or 65.5% of $1.20M total |
+| 3 | **Sales per outlet tells the real story** | <!-- TODO: fill after running Query B below --> TBD sales per outlet by format, normalising for outlet count |
+| 4 | **Ratings barely vary by outlet format** | Average rating is 3.97 / 5, with formats within 3.95–3.99 |
 
-This project transforms raw Blinkit retail transaction data into a structured **PostgreSQL Star Schema Data Warehouse**, using a Python-based ETL pipeline and SQL analytical layer. The resulting warehouse supports business analysis through Power BI and a standalone interactive web dashboard.
-
-The project focuses on answering practical business questions:
-
-- Which product categories contribute the most to total sales?
-- How does sales performance vary across outlet formats and location tiers?
-- What differences exist between Low Fat and Regular product sales?
-- How do product mix, average sales, and customer ratings vary across outlets?
-- Which categories contribute disproportionately to overall revenue?
-
-### Project Scope
-
-| Component | Implementation |
-|---|---|
-| Source Data | Blinkit retail transaction dataset |
-| Data Processing | Python, Pandas |
-| ETL & Database Connectivity | SQLAlchemy |
-| Data Warehouse | PostgreSQL |
-| Data Modeling | Star Schema |
-| Analytical SQL | CTEs, Window Functions, Views |
-| BI & Reporting | Power BI, DAX |
-| Interactive Dashboard | HTML5, Tailwind CSS, Chart.js |
-| Data Quality | Pytest, GitHub Actions |
-
-### Dataset Snapshot
-
-| Metric | Value |
+| KPI | Value |
 |---|---:|
-| Total Records | 8,523 |
-| Unique SKUs | 1,559 |
-| Outlets | 10 |
-| Standardized Product Categories | 16 |
-| Warehouse Database | `blinkit_dw` |
+| Total sales | $1,201,681.48 |
+| Average sales per record | $140.99 |
+| Records / unique SKUs / outlets | 8,523 / 1,559 / 10 |
+| Standardised product categories | 16 |
 
 ---
 
-## 🏗️ System Architecture
+## 💡 Recommendations
 
-The project follows a structured data pipeline, from raw CSV ingestion to analytical reporting.
+1. **Start the assortment and shelf-space review with the top 4 categories.** They produce 50.6% of sales, so small availability gains there matter most.
+2. **Judge outlet formats by sales per outlet, not total sales.** Type 1's 65.5% share reflects its outlet count as much as its productivity (see Query B).
+3. **Review long-tail categories (Seafood, Breakfast, Starchy Foods) before delisting.** Their combined share is small, but outlet-level demand data is needed first.
+4. **Compare the Low Fat / Regular mix across Tier 1–3 outlets** (Low Fat accounts for 64.6% of sales overall) to guide assortment by location.
+
+*Scope: these come from descriptive sales patterns. Margins, costs and operational outcomes are not in the data.*
+
+---
+
+## 🏗️ Architecture
 
 ```mermaid
-flowchart TD
-    A["Raw Blinkit CSV<br/>8,523 Records"] --> B["Python ETL Pipeline"]
-
-    subgraph ETL["Data Processing"]
-        B --> C["Data Cleaning"]
-        C --> D["Standardization"]
-        D --> E["Dimension and Fact Extraction"]
-    end
-
-    E --> F[("PostgreSQL Data Warehouse<br/>blinkit_dw")]
-
-    subgraph DW["Star Schema"]
-        F --> G["dim_item"]
-        F --> H["dim_outlet"]
-        F --> I["fact_sales"]
-
-        G --> I
-        H --> I
-    end
-
-    I --> J["Analytical SQL Views"]
-    J --> K["Business Analysis Queries"]
-
-    F --> L["Power BI Semantic Model"]
-    J --> M["Interactive Web Dashboard"]
+flowchart LR
+    A["Raw CSV<br/>8,523 rows"] --> B["Python ETL<br/>clean · standardise"]
+    B --> C[("PostgreSQL<br/>blinkit_dw")]
+    C --> D["SQL views"]
+    C --> E["Power BI model + DAX"]
+    D --> F["Web dashboard<br/>Chart.js"]
 ```
 
-### Pipeline Workflow
+**Pipeline:** ingest with Pandas → clean and standardise → build dimension and fact tables → load with SQLAlchemy → create SQL views → report → validate with Pytest.
 
-1. **Ingestion:** Read the raw CSV dataset using Pandas.
-2. **Cleaning:** Handle missing values and inconsistent categorical labels.
-3. **Transformation:** Standardize product attributes and prepare dimension and fact datasets.
-4. **Loading:** Load the transformed datasets into PostgreSQL using SQLAlchemy.
-5. **Analysis:** Create reusable SQL views and analytical queries.
-6. **Reporting:** Connect the warehouse to Power BI and the standalone web dashboard.
-7. **Validation:** Run automated data-quality tests using Pytest.
+<!-- TODO: state how the web dashboard gets its numbers (e.g. exported from the SQL views to JSON by a script, or hardcoded). A static GitHub Pages page cannot query PostgreSQL directly. -->
+**Dashboard data flow:** the dashboard is a static page. Its figures are [exported from the SQL views / embedded at build time].
 
----
-
-## 📊 Key Business Findings
-
-The analysis reveals several patterns in the available sales data.
-
-| Metric | Result | Interpretation |
-|---|---:|---|
-| Total Gross Sales | $1,201,681.48 | Total recorded sales across the dataset |
-| Average Sales per Record | $140.99 | Mean sales value at the SKU-level transaction-record grain |
-| Total Records | 8,523 | Number of recorded sales line items |
-| Unique SKUs | 1,559 | Distinct products represented |
-| Average Customer Rating | 3.97 / 5 | Overall average recorded rating |
-| Fruits & Vegetables Sales | ~$178K | One of the highest-revenue categories |
-| Snack Foods Sales | ~$175K | Another leading revenue category |
-| Low Fat Sales Share | 64.6% | Share of recorded sales attributed to Low Fat products |
-| Regular Sales Share | 35.4% | Share of recorded sales attributed to Regular products |
-| Supermarket Type 1 Sales | ~$787.5K | Largest sales contribution among outlet formats |
-
-### Category Performance
-
-Fruits & Vegetables and Snack Foods are among the leading categories by total sales.
-
-Together, the two categories contribute approximately 30% of recorded sales, highlighting the concentration of revenue within a relatively small number of product categories.
-
-### Outlet Performance
-
-Supermarket Type 1 contributes approximately $787.5K, representing around 65.5% of total recorded sales.
-
-This makes it the largest outlet format in the dataset by sales contribution. However, sales totals should also be considered alongside outlet counts and other operational factors before drawing conclusions about individual outlet productivity.
-
-### Product Fat Content
-
-Low Fat products account for approximately 64.6% of recorded sales, compared with 35.4% for Regular products.
-
-This describes the sales mix in the available dataset. It should not be interpreted as proof of consumer preference across the broader market.
-
-### Customer Ratings
-
-The overall average recorded customer rating is approximately 3.97 out of 5.
-
-Average ratings across outlet formats fall within a relatively narrow range of approximately 3.95–3.99.
-
-These figures indicate similar average ratings within this dataset, rather than independently establishing service quality.
-
----
-
-## 💡 Business Recommendations
-
-The following recommendations are analytical opportunities suggested by the observed sales patterns. They are not measured operational outcomes.
-
-### 1. Review Category-Level Inventory Allocation
-
-Fruits & Vegetables, Snack Foods, Household, and Frozen Foods collectively contribute approximately 50.6% of recorded sales.
-
-These categories could be prioritized for further inventory and shelf-space analysis. Actual allocation decisions should also account for stock availability, replenishment frequency, product margins, and storage requirements.
-
-### 2. Evaluate Product Mix Across Outlet Tiers
-
-Low Fat products represent a larger share of recorded sales than Regular products.
-
-Comparing this mix across Tier 1, Tier 2, and Tier 3 outlets could help identify differences in product demand and support more informed assortment planning.
-
-### 3. Investigate Long-Tail Category Performance
-
-Seafood, Breakfast, and Starchy Foods contribute a relatively small combined share of total sales.
-
-Rather than immediately removing these categories, outlet-level demand, product availability, and customer requirements should be evaluated before making assortment decisions.
-
-### 4. Benchmark Outlet Formats
-
-Supermarket Type 1 contributes the largest share of total sales.
-
-Further comparisons using sales per outlet, average sales per record, product mix, and customer ratings can help distinguish differences in scale from differences in performance.
-
----
-
-## 🗄️ Data Warehouse Design
-
-The warehouse follows a relational Star Schema, separating descriptive product and outlet attributes from transactional sales records.
-
-### Fact Table Grain
-
-One row in `fact_sales` represents one SKU-level sales record associated with a particular outlet.
-
-The fact table contains 8,523 records.
-
-### Star Schema Structure
+### Star schema
 
 ```mermaid
 erDiagram
@@ -188,7 +72,6 @@ erDiagram
         varchar item_fat_content
         numeric item_weight
     }
-
     DIM_OUTLET {
         varchar outlet_identifier PK
         varchar outlet_location_type
@@ -196,7 +79,6 @@ erDiagram
         varchar outlet_type
         int outlet_establishment_year
     }
-
     FACT_SALES {
         serial sales_id PK
         varchar item_identifier FK
@@ -207,416 +89,218 @@ erDiagram
     }
 ```
 
-### Why Star Schema?
+**Grain:** one row in `fact_sales` = one product's sales record at one outlet (8,523 rows).
 
-Separating dimension attributes from transactional facts provides several benefits:
+<details>
+<summary>Data dictionary</summary>
 
-- Reduces unnecessary duplication of descriptive attributes.
-- Establishes primary-key and foreign-key relationships.
-- Supports structured analytical queries.
-- Simplifies Power BI relationships and filter propagation.
-- Makes the warehouse easier to extend with additional analytical dimensions.
-
-### Data Dictionary
-
-| Table | Column | Data Type | Description |
+| Table | Column | Type | Description |
 |---|---|---|---|
-| `fact_sales` | `sales_id` | SERIAL | Unique sales-record identifier |
+| `fact_sales` | `sales_id` | SERIAL | Unique record ID |
 | `fact_sales` | `item_identifier` | VARCHAR(20) | Product reference |
 | `fact_sales` | `outlet_identifier` | VARCHAR(20) | Outlet reference |
-| `fact_sales` | `item_visibility` | NUMERIC | Product visibility measure |
+| `fact_sales` | `item_visibility` | NUMERIC | Share of display area given to the product |
 | `fact_sales` | `sales` | NUMERIC(10,2) | Recorded sales value |
 | `fact_sales` | `rating` | NUMERIC(3,2) | Customer rating |
-| `dim_item` | `item_identifier` | VARCHAR(20) | Unique product identifier |
-| `dim_item` | `item_type` | VARCHAR(50) | Standardized product category |
-| `dim_item` | `item_fat_content` | VARCHAR(20) | Standardized fat-content classification |
-| `dim_item` | `item_weight` | NUMERIC | Product weight |
-| `dim_outlet` | `outlet_identifier` | VARCHAR(20) | Unique outlet identifier |
-| `dim_outlet` | `outlet_location_type` | VARCHAR(20) | Outlet location tier |
-| `dim_outlet` | `outlet_size` | VARCHAR(20) | Outlet size classification |
+| `dim_item` | `item_type` | VARCHAR(50) | Standardised product category |
+| `dim_item` | `item_fat_content` | VARCHAR(20) | `Low Fat` or `Regular` |
+| `dim_item` | `item_weight` | NUMERIC | Product weight (NULL if missing) |
+| `dim_outlet` | `outlet_location_type` | VARCHAR(20) | Location tier (1–3) |
+| `dim_outlet` | `outlet_size` | VARCHAR(20) | Size class |
 | `dim_outlet` | `outlet_type` | VARCHAR(50) | Outlet format |
-| `dim_outlet` | `outlet_establishment_year` | INT | Outlet establishment year |
+| `dim_outlet` | `outlet_establishment_year` | INT | Year established |
+
+</details>
 
 ---
 
 ## 🔍 Analytical SQL
 
-The SQL layer extends beyond basic aggregation by using Common Table Expressions (CTEs), joins, and window functions.
-
-### Example: Category Revenue Contribution and Pareto Analysis
-
-The following query calculates category-level revenue, transaction counts, average ratings, revenue rankings, and cumulative revenue contribution.
+**Query A: Category revenue, share and cumulative (Pareto) contribution**
 
 ```sql
 WITH category_sales AS (
-    SELECT
-        i.item_type,
-        COUNT(f.sales_id) AS total_transactions,
-        ROUND(SUM(f.sales)::numeric, 2) AS category_revenue,
-        ROUND(AVG(f.rating)::numeric, 2) AS avg_rating
+    SELECT i.item_type,
+           COUNT(f.sales_id)                 AS total_transactions,
+           ROUND(SUM(f.sales)::numeric, 2)   AS category_revenue,
+           ROUND(AVG(f.rating)::numeric, 2)  AS avg_rating
     FROM fact_sales f
-    JOIN dim_item i
-        ON f.item_identifier = i.item_identifier
+    JOIN dim_item i ON f.item_identifier = i.item_identifier
     GROUP BY i.item_type
 )
-
-SELECT
-    RANK() OVER (
-        ORDER BY category_revenue DESC
-    ) AS revenue_rank,
-
-    item_type,
-    total_transactions,
-    category_revenue,
-
-    ROUND(
-        category_revenue /
-        SUM(category_revenue) OVER () * 100,
-        2
-    ) AS pct_share,
-
-    ROUND(
-        SUM(category_revenue) OVER (
-            ORDER BY category_revenue DESC
-            ROWS BETWEEN UNBOUNDED PRECEDING
-            AND CURRENT ROW
-        ) /
-        SUM(category_revenue) OVER () * 100,
-        2
-    ) AS cumulative_pct,
-
-    avg_rating
-
+SELECT RANK() OVER (ORDER BY category_revenue DESC) AS revenue_rank,
+       item_type,
+       total_transactions,
+       category_revenue,
+       ROUND(category_revenue / SUM(category_revenue) OVER () * 100, 2) AS pct_share,
+       ROUND(SUM(category_revenue) OVER (
+                 ORDER BY category_revenue DESC
+                 ROWS BETWEEN UNBOUNDED PRECEDING AND CURRENT ROW)
+             / SUM(category_revenue) OVER () * 100, 2)                 AS cumulative_pct,
+       avg_rating
 FROM category_sales
 ORDER BY revenue_rank;
 ```
 
-### Analytical SQL Concepts
+**Query B: Sales per outlet by format (normalises for outlet count)**
 
-| SQL Concept | Application |
-|---|---|
-| INNER JOIN | Combine fact and dimension tables |
-| GROUP BY | Aggregate sales by category and outlet |
-| Common Table Expressions | Organize multi-stage analytical queries |
-| RANK() | Rank categories by revenue |
-| SUM() OVER() | Calculate total and cumulative contributions |
-| AVG() | Calculate average ratings and sales values |
-| Analytical Views | Provide reusable KPI and performance summaries |
+```sql
+SELECT o.outlet_type,
+       COUNT(DISTINCT o.outlet_identifier)                       AS outlets,
+       ROUND(SUM(f.sales)::numeric, 2)                           AS total_sales,
+       ROUND(SUM(f.sales)::numeric
+             / COUNT(DISTINCT o.outlet_identifier), 2)           AS sales_per_outlet
+FROM fact_sales f
+JOIN dim_outlet o ON f.outlet_identifier = o.outlet_identifier
+GROUP BY o.outlet_type
+ORDER BY sales_per_outlet DESC;
+```
 
-### SQL Views
+**Query C: Does shelf visibility relate to sales?**
 
-The project includes reusable analytical views:
+```sql
+SELECT ROUND(CORR(item_visibility, sales)::numeric, 3) AS corr_visibility_sales
+FROM fact_sales
+WHERE item_visibility > 0;   -- zeros are treated as missing values
+```
 
-- `vw_kpi_summary`
-- `vw_category_performance`
-- `vw_sales_by_outlet`
+<!-- TODO: run B and C, then paste the results as small tables here and update Headline Finding #3 -->
 
-These views provide structured outputs for executive reporting and dashboard consumption.
+**Reusable views:** `vw_kpi_summary` · `vw_category_performance` · `vw_sales_by_outlet`
 
 ---
 
-## 🧮 Power BI Semantic Layer & DAX
+## 🧮 Power BI & DAX
 
-The Power BI model uses the PostgreSQL warehouse as its data source.
-
-Core business metrics are implemented as DAX measures, allowing calculations to respond to report filters and slicers.
-
-### Key DAX Measures
-
-**1. Total Sales**
+The Power BI model reads from the PostgreSQL warehouse. Key measures:
 
 ```dax
-Total Sales =
-SUM('blinkit_dw fact_sales'[sales])
-```
+Total Sales   = SUM('fact_sales'[sales])
+Avg Sales     = AVERAGE('fact_sales'[sales])
+No of Items   = COUNTROWS('fact_sales')
+Avg Rating    = AVERAGE('fact_sales'[rating])
 
-**2. Average Sales per Record**
-
-```dax
-Avg Sales =
-AVERAGE('blinkit_dw fact_sales'[sales])
-```
-
-**3. Number of Sales Records**
-
-```dax
-No of Items =
-COUNTROWS('blinkit_dw fact_sales')
-```
-
-**4. Average Customer Rating**
-
-```dax
-Avg Rating =
-AVERAGE('blinkit_dw fact_sales'[rating])
-```
-
-**5. Percentage of Total Sales**
-
-```dax
+-- ALLSELECTED keeps the denominator aligned with the user's slicers
+-- and works when the visual is split by columns from dimension tables.
 % of Total Sales =
 DIVIDE(
     [Total Sales],
-    CALCULATE(
-        [Total Sales],
-        ALL('blinkit_dw fact_sales')
-    ),
+    CALCULATE([Total Sales], ALLSELECTED()),
     0
 )
 ```
 
-These measures support dynamic reporting across product categories, outlet formats, and location tiers.
+<!-- TODO: rename the Power BI tables from 'blinkit_dw fact_sales' to 'fact_sales' etc. so the measures above match your .pbix -->
 
 ---
 
-## 📈 Interactive Executive Dashboard
+## 📈 Interactive Dashboard
 
-The project includes a standalone web dashboard designed to make the analytical outputs accessible through an interactive interface.
+**[Launch the dashboard](https://ashutoshtembhekar.github.io/blinkit-qcommerce-dw/blinkit_dashboard.html)** (HTML5, Tailwind CSS, Chart.js)
 
-### Dashboard Features
-
-- Executive KPI cards for Total Sales, Average Sales, Number of Records, and Average Rating.
-- Sales distribution by product fat content.
-- Category-level sales comparisons.
-- Sales analysis by outlet establishment year.
-- Outlet-format performance comparison.
-- Outlet location tier filtering.
-- Outlet size filtering.
-- Product category filtering.
-- Dark Mode and filter reset controls.
-
-### Technology
-
-| Technology | Purpose |
-|---|---|
-| HTML5 | Dashboard structure |
-| Tailwind CSS | Styling and responsive layout |
-| JavaScript | Dashboard interactions |
-| Chart.js | Data visualization |
-
-### Live Dashboard
-
-**[Launch Blinkit Executive Dashboard](https://ashutoshtembhekar.github.io/blinkit-qcommerce-dw/blinkit_dashboard.html)**
+- KPI cards: Total Sales, Average Sales, Records, Average Rating
+- Sales by fat content, category, outlet format and establishment year
+- Filters for location tier, outlet size and category; dark mode and reset
 
 ---
 
-## ⚠️ Data Hygiene, Assumptions & Limitations
+## ⚠️ Data Quality, Assumptions & Limitations
 
-Understanding the limitations of the source data is important when interpreting analytical findings.
+- **Standardised labels:** `LF`, `low fat` → `Low Fat`; `reg` → `Regular` (covered by `test_fat_content_standardization`).
+- **Missing weight:** about 17% of rows have no `item_weight`. These stay `NULL` rather than being imputed, since weight is not used in the core sales metrics.
+- **No timestamps:** there are no order dates, so trends, seasonality and forecasting are out of scope. Establishment year is an outlet attribute, not a transaction date.
+- **Descriptive, not causal:** the findings show patterns in this dataset; they do not prove why differences exist.
 
-### 1. Fat Content Standardization
-
-The source data contains inconsistent categorical values, including:
-
-- `LF`
-- `low fat`
-- `reg`
-
-These are standardized during ETL into:
-
-- `Low Fat`
-- `Regular`
-
-The transformation is covered by the automated data-quality test `test_fat_content_standardization`.
-
-### 2. Missing Product Weight
-
-Approximately 17% of raw records contain missing `item_weight` values.
-
-Rather than introducing synthetic product weights, missing values are preserved as `NULL` in the dimension table.
-
-This avoids unsupported imputation for a descriptive product attribute that is not required for the project's primary sales aggregations.
-
-### 3. Static Dataset Snapshot
-
-The dataset contains 8,523 sales records but does not provide daily order timestamps.
-
-Consequently:
-
-- Daily and monthly sales trends cannot be reliably reconstructed.
-- Seasonality cannot be established.
-- Time-series forecasting is outside the scope of this analysis.
-- Outlet establishment year is available as an outlet attribute, not as a transaction date.
-
-### 4. Descriptive, Not Causal
-
-The analysis identifies associations and patterns in the available dataset.
-
-It does not establish that product characteristics, outlet formats, or location tiers independently cause differences in sales or customer ratings.
-
-### 5. Scope of Business Recommendations
-
-Recommendations are derived from descriptive sales patterns. Operational outcomes such as reduced picking time, improved margins, lower inventory costs, or increased customer retention have not been measured in this project.
+<!-- TODO: verify these three and document the result here before publishing:
+  1. Do non-food categories (Household, Health & Hygiene) carry Low Fat / Regular labels? If so, add a "Non-Edible" class, and recompute the 64.6% Low Fat share on food items only.
+  2. item_visibility contains zeros that look like missing values: how are they handled?
+  3. outlet_size has missing values in the raw data: how are they handled? -->
 
 ---
 
-## 🧪 Data Quality & Automated Testing
+## 🧪 Automated Testing
 
-The repository includes automated tests using Pytest.
-
-The tests are intended to validate key data-quality expectations, including:
-
-- Expected sales-record counts.
-- SKU cardinality.
-- Null-value constraints.
-- KPI value bounds.
-- Fat-content standardization.
-
-A GitHub Actions workflow is included to run the test suite on repository updates.
+Pytest checks record counts, SKU cardinality, null constraints, KPI bounds and fat-content standardisation. GitHub Actions runs the suite on every push.
 
 ---
 
 ## 📁 Repository Structure
 
-The repository is organized into dedicated directories for data, ETL scripts, SQL analysis, automated testing, dashboards, and CI workflows.
-
-```mermaid
-flowchart TD
-    A["blinkit-qcommerce-dw/"]
-
-    A --> B[".github/"]
-    B --> B1["workflows/"]
-    B1 --> B2["ci.yml"]
-
-    A --> C["data/"]
-    C --> C1["raw/"]
-    C1 --> C2["blinkit_data.csv"]
-
-    A --> D["docs/"]
-    D --> D1["blinkit_dashboard.pbix"]
-    D --> D2["blinkit_dashboard.html"]
-
-    A --> E["scripts/"]
-    E --> E1["init_db.py"]
-    E --> E2["load_blinkit_dw.py"]
-    E --> E3["create_views.py"]
-
-    A --> F["sql/"]
-    F --> F1["01_schema_ddl.sql"]
-    F --> F2["02_analytics_views.sql"]
-    F --> F3["03_business_analysis.sql"]
-
-    A --> G["tests/"]
-    G --> G1["test_data_quality.py"]
-
-    A --> H[".gitignore"]
-    A --> I["README.md"]
+```
+blinkit-qcommerce-dw/
+├── .github/workflows/ci.yml
+├── data/raw/blinkit_data.csv
+├── docs/
+│   ├── blinkit_dashboard.html      # web dashboard
+│   ├── blinkit_dashboard.pbix      # Power BI report
+│   └── images/dashboard_preview.png
+├── scripts/
+│   ├── init_db.py                  # create database
+│   ├── load_blinkit_dw.py          # clean, transform, load
+│   └── create_views.py             # deploy SQL views
+├── sql/
+│   ├── 01_schema_ddl.sql
+│   ├── 02_analytics_views.sql
+│   └── 03_business_analysis.sql
+├── tests/test_data_quality.py
+├── requirements.txt
+└── docker-compose.yml              # optional local PostgreSQL
 ```
 
-### Key Files
-
-| File | Description |
-|---|---|
-| `scripts/init_db.py` | Initializes the PostgreSQL database |
-| `scripts/load_blinkit_dw.py` | Cleans, transforms, and loads warehouse tables |
-| `scripts/create_views.py` | Deploys analytical SQL views |
-| `sql/01_schema_ddl.sql` | Defines the warehouse schema and constraints |
-| `sql/02_analytics_views.sql` | Defines reusable analytical views |
-| `sql/03_business_analysis.sql` | Contains analytical SQL queries |
-| `tests/test_data_quality.py` | Automated data-quality tests |
-| `.github/workflows/ci.yml` | GitHub Actions CI workflow |
-| `docs/blinkit_dashboard.pbix` | Power BI report |
-| `docs/blinkit_dashboard.html` | Standalone interactive web dashboard |
 ---
 
-## 🚀 Quickstart: Run the Project Locally
+## 🚀 Quickstart
 
-### Prerequisites
-
-- Python 3.9 or later.
-- PostgreSQL installed and running.
-- Git.
-- Power BI Desktop (optional, for the `.pbix` report).
-
-### 1. Clone the Repository
+**Prerequisites:** Python 3.9+, Git, and PostgreSQL (local install, or Docker below). Power BI Desktop is optional, for the `.pbix`.
 
 ```bash
 git clone https://github.com/AshutoshTembhekar/blinkit-qcommerce-dw.git
-
 cd blinkit-qcommerce-dw
+pip install -r requirements.txt
 ```
 
-### 2. Install Python Dependencies
+**Start PostgreSQL** (skip if you already run it locally):
 
 ```bash
-py -m pip install pandas sqlalchemy psycopg2-binary pytest
+docker compose up -d
 ```
 
-### 3. Configure PostgreSQL
+**Set the database password** (must match your PostgreSQL user):
 
-Create or configure your PostgreSQL user and password.
+```bash
+# macOS / Linux
+export PGPASSWORD="your_password"
 
-Set the password environment variable in PowerShell:
-
-```powershell
-$env:PGPASSWORD = "YOUR_POSTGRES_PASSWORD"
+# Windows PowerShell
+$env:PGPASSWORD = "your_password"
 ```
 
-Ensure the database connection settings expected by the Python scripts match your local PostgreSQL configuration.
+**Run the pipeline** (use `py` instead of `python` on Windows):
 
-### 4. Initialize the Database
-
-```powershell
-py scripts\init_db.py
+```bash
+python scripts/init_db.py          # 1. create the database
+python scripts/load_blinkit_dw.py  # 2. clean and load the warehouse
+python scripts/create_views.py     # 3. create SQL views
+python -m pytest -v                # 4. run data-quality tests
 ```
 
-### 5. Run the ETL Pipeline
-
-```powershell
-py scripts\load_blinkit_dw.py
-```
-
-This step prepares the dimension and fact datasets and loads them into PostgreSQL.
-
-### 6. Create Analytical SQL Views
-
-```powershell
-py scripts\create_views.py
-```
-
-### 7. Run Data Quality Tests
-
-```powershell
-py -m pytest -v
-```
-
-### 8. Explore the Dashboards
-
-- Open `docs/blinkit_dashboard.pbix` using Power BI Desktop.
-- Visit the [Live Blinkit Executive Dashboard](https://ashutoshtembhekar.github.io/blinkit-qcommerce-dw/blinkit_dashboard.html).
+Then open `docs/blinkit_dashboard.pbix` in Power BI Desktop, or use the live dashboard above.
 
 ---
 
-## 🔮 Potential Extensions
+## 🔮 Possible Extensions
 
-The current project provides a foundation for further analytical development.
-
-Potential improvements include:
-
-- Adding a transaction-date dimension if timestamped source data becomes available.
-- Introducing additional product and outlet dimensions.
-- Building outlet-level product assortment comparisons.
-- Adding inventory and stock-availability data for deeper operational analysis.
-- Extending the warehouse with historical snapshots.
-- Developing automated data-quality reporting.
-- Exploring incremental ETL and scheduled refresh workflows.
-
-These are potential extensions, not features currently claimed as implemented.
+- Add a date dimension if timestamped data becomes available
+- Add inventory and stock-availability data for operational analysis
+- Incremental ETL with scheduled refresh
+- Automated data-quality reports
 
 ---
 
 ## 👤 Author
 
-**Ashutosh Tembhekar**
+**Ashutosh Tembhekar**: Data Analytics Portfolio
 
-Data Analytics & Forward Deployed Engineering Portfolio
+Building analytical data pipelines, relational warehouses and decision-ready BI.
 
-Focused on building analytical data pipelines, relational data warehouses, and decision-ready business intelligence systems.
-
-**Technologies:** Python · PostgreSQL · SQL · Pandas · SQLAlchemy · Power BI · DAX · Chart.js
-
-[GitHub Profile](https://github.com/AshutoshTembhekar) | [LinkedIn](https://www.linkedin.com/in/ashutoshtembhekar/)
-
----
-
-*This project was developed as a practical demonstration of data engineering fundamentals, analytical SQL, dimensional modeling, and business intelligence development using a quick-commerce retail dataset.*
+[GitHub](https://github.com/AshutoshTembhekar) | [LinkedIn](https://www.linkedin.com/in/ashutoshtembhekar/)
