@@ -1,4 +1,4 @@
-﻿# ⚡ Retail Sales Data Warehouse & Executive Dashboard
+# ⚡ Retail Sales Data Warehouse & Executive Dashboard
 
 **PostgreSQL · Python · SQL · Power BI · DAX · Chart.js**
 
@@ -11,7 +11,8 @@
 
 An end-to-end analytics project: a raw CSV of grocery retail sales is cleaned with Python, loaded into a **PostgreSQL star schema**, analysed with **CTEs and window functions**, and reported through **Power BI** and a standalone **web dashboard**.
 
-> **Dataset:** Blinkit Grocery sales data (8,523 rows, 1,559 products, 10 outlets), obtained from <!-- TODO: add the exact source, e.g. the Kaggle dataset URL --> [source link]. It is a static snapshot with no order timestamps, so the analysis is about **product and outlet mix, not time trends**.
+<!-- TODO: add the exact dataset source and its licence here (e.g. the Kaggle dataset URL) -->
+> **Dataset:** Blinkit Grocery sales data (8,523 rows, 1,559 products, 10 outlets). It is a static snapshot with no order timestamps, so the analysis is about **product and outlet mix, not time trends**.
 
 ---
 
@@ -19,8 +20,8 @@ An end-to-end analytics project: a raw CSV of grocery retail sales is cleaned wi
 
 | # | Finding | Evidence |
 |---|---|---|
-| 1 | **Revenue is concentrated in a few categories** | Fruits & Vegetables (~$178K) and Snack Foods (~$175K) make up ~30% of sales; the top 4 categories (adding Household and Frozen Foods) make up 50.6% |
-| 2 | **One outlet format drives most sales** | Supermarket Type 1 contributes ~$787.5K, or 65.5% of $1.20M total |
+| 1 | **Revenue is concentrated in a few categories** | Fruits & Vegetables (about $178K) and Snack Foods (about $175K) make up about 30% of sales; the top 4 categories (adding Household and Frozen Foods) make up 50.6% |
+| 2 | **One outlet format drives most sales** | Supermarket Type 1 contributes about $787.5K, or 65.5% of $1.20M total |
 | 3 | **Type 1's lead comes from volume, not higher sales per record** | Average sales per record is almost identical across formats (Supermarket Type 1 $141.21, Grocery Store $140.29, Supermarket Type 2 $141.68), but Type 1 holds 5,577 of 8,523 records (65.4%) |
 | 4 | **Ratings barely vary by outlet format** | Average rating is 3.97 / 5, with formats within 3.95–3.99 |
 
@@ -60,7 +61,7 @@ flowchart LR
 **Pipeline:** ingest with Pandas → clean and standardise → build dimension and fact tables → load with SQLAlchemy → create SQL views → report → validate with Pytest.
 
 <!-- TODO: state how the web dashboard gets its numbers (e.g. exported from the SQL views to JSON by a script, or hardcoded). A static GitHub Pages page cannot query PostgreSQL directly. -->
-**Dashboard data flow:** the dashboard is a static page. Its figures are [exported from the SQL views / embedded at build time].
+**Dashboard:** a static page hosted on GitHub Pages.
 
 ### Star schema
 
@@ -232,31 +233,31 @@ Pytest checks record counts, SKU cardinality, null constraints, KPI bounds and f
 ```mermaid
 flowchart TD
     A["blinkit-qcommerce-dw/"]
- 
+
     A --> B[".github/workflows/"]
     B --> B1["ci.yml"]
- 
+
     A --> C["data/raw/"]
     C --> C1["blinkit_data.csv"]
- 
+
     A --> D["docs/"]
     D --> D1["blinkit_dashboard.html"]
     D --> D2["blinkit_dashboard.pbix"]
     D --> D3["images/dashboard_preview.png"]
- 
+
     A --> E["scripts/"]
     E --> E1["init_db.py"]
     E --> E2["load_blinkit_dw.py"]
     E --> E3["create_views.py"]
- 
+
     A --> F["sql/"]
     F --> F1["01_schema_ddl.sql"]
     F --> F2["02_analytics_views.sql"]
     F --> F3["03_business_analysis.sql"]
- 
+
     A --> G["tests/"]
     G --> G1["test_data_quality.py"]
- 
+
     A --> H["requirements.txt"]
     A --> I["docker-compose.yml"]
     A --> J[".gitignore"]
