@@ -229,25 +229,38 @@ Pytest checks record counts, SKU cardinality, null constraints, KPI bounds and f
 
 ## 📁 Repository Structure
 
-```
-blinkit-qcommerce-dw/
-├── .github/workflows/ci.yml
-├── data/raw/blinkit_data.csv
-├── docs/
-│   ├── blinkit_dashboard.html      # web dashboard
-│   ├── blinkit_dashboard.pbix      # Power BI report
-│   └── images/dashboard_preview.png
-├── scripts/
-│   ├── init_db.py                  # create database
-│   ├── load_blinkit_dw.py          # clean, transform, load
-│   └── create_views.py             # deploy SQL views
-├── sql/
-│   ├── 01_schema_ddl.sql
-│   ├── 02_analytics_views.sql
-│   └── 03_business_analysis.sql
-├── tests/test_data_quality.py
-├── requirements.txt
-└── docker-compose.yml              # optional local PostgreSQL
+```mermaid
+flowchart TD
+    A["blinkit-qcommerce-dw/"]
+ 
+    A --> B[".github/workflows/"]
+    B --> B1["ci.yml"]
+ 
+    A --> C["data/raw/"]
+    C --> C1["blinkit_data.csv"]
+ 
+    A --> D["docs/"]
+    D --> D1["blinkit_dashboard.html"]
+    D --> D2["blinkit_dashboard.pbix"]
+    D --> D3["images/dashboard_preview.png"]
+ 
+    A --> E["scripts/"]
+    E --> E1["init_db.py"]
+    E --> E2["load_blinkit_dw.py"]
+    E --> E3["create_views.py"]
+ 
+    A --> F["sql/"]
+    F --> F1["01_schema_ddl.sql"]
+    F --> F2["02_analytics_views.sql"]
+    F --> F3["03_business_analysis.sql"]
+ 
+    A --> G["tests/"]
+    G --> G1["test_data_quality.py"]
+ 
+    A --> H["requirements.txt"]
+    A --> I["docker-compose.yml"]
+    A --> J[".gitignore"]
+    A --> K["README.md"]
 ```
 
 ---
