@@ -1,12 +1,12 @@
-# ⚡ Blinkit Q-Commerce Data Warehouse & Executive Analytics
+﻿# âš¡ Blinkit Q-Commerce Data Warehouse & Executive Analytics
 
-> **End-to-End Analytics Project | PostgreSQL · Python · SQL · Power BI · DAX**
+> **End-to-End Analytics Project | PostgreSQL Â· Python Â· SQL Â· Power BI Â· DAX**
 
-> 🌐 **Live Interactive Dashboard:** [Launch Blinkit Executive Dashboard](https://ashutoshtembhekar.github.io/blinkit-qcommerce-dw/blinkit_dashboard.html)
+> ðŸŒ **Live Interactive Dashboard:** [Launch Blinkit Executive Dashboard](https://ashutoshtembhekar.github.io/blinkit-qcommerce-dw/blinkit_dashboard.html)
 
 ---
 
-## 🎯 Project Overview
+## ðŸŽ¯ Project Overview
 
 Quick-commerce businesses operate across multiple product categories, outlet formats, and geographic tiers. Understanding sales performance across these dimensions requires more than basic spreadsheet reporting.
 
@@ -46,7 +46,7 @@ The project focuses on answering practical business questions:
 
 ---
 
-## 🏗️ System Architecture
+## ðŸ—ï¸ System Architecture
 
 The project follows a structured data pipeline, from raw CSV ingestion to analytical reporting.
 
@@ -90,7 +90,7 @@ flowchart TD
 
 ---
 
-## 📊 Key Business Findings
+## ðŸ“Š Key Business Findings
 
 The analysis reveals several patterns in the available sales data.
 
@@ -129,13 +129,13 @@ This describes the sales mix in the available dataset. It should not be interpre
 
 The overall average recorded customer rating is approximately 3.97 out of 5.
 
-Average ratings across outlet formats fall within a relatively narrow range of approximately 3.95–3.99.
+Average ratings across outlet formats fall within a relatively narrow range of approximately 3.95â€“3.99.
 
 These figures indicate similar average ratings within this dataset, rather than independently establishing service quality.
 
 ---
 
-## 💡 Business Recommendations
+## ðŸ’¡ Business Recommendations
 
 The following recommendations are analytical opportunities suggested by the observed sales patterns. They are not measured operational outcomes.
 
@@ -165,7 +165,7 @@ Further comparisons using sales per outlet, average sales per record, product mi
 
 ---
 
-## 🗄️ Data Warehouse Design
+## ðŸ—„ï¸ Data Warehouse Design
 
 The warehouse follows a relational Star Schema, separating descriptive product and outlet attributes from transactional sales records.
 
@@ -239,7 +239,7 @@ Separating dimension attributes from transactional facts provides several benefi
 
 ---
 
-## 🔍 Analytical SQL
+## ðŸ” Analytical SQL
 
 The SQL layer extends beyond basic aggregation by using Common Table Expressions (CTEs), joins, and window functions.
 
@@ -315,7 +315,7 @@ These views provide structured outputs for executive reporting and dashboard con
 
 ---
 
-## 🧮 Power BI Semantic Layer & DAX
+## ðŸ§® Power BI Semantic Layer & DAX
 
 The Power BI model uses the PostgreSQL warehouse as its data source.
 
@@ -369,7 +369,7 @@ These measures support dynamic reporting across product categories, outlet forma
 
 ---
 
-## 📈 Interactive Executive Dashboard
+## ðŸ“ˆ Interactive Executive Dashboard
 
 The project includes a standalone web dashboard designed to make the analytical outputs accessible through an interactive interface.
 
@@ -400,7 +400,7 @@ The project includes a standalone web dashboard designed to make the analytical 
 
 ---
 
-## ⚠️ Data Hygiene, Assumptions & Limitations
+## âš ï¸ Data Hygiene, Assumptions & Limitations
 
 Understanding the limitations of the source data is important when interpreting analytical findings.
 
@@ -450,7 +450,7 @@ Recommendations are derived from descriptive sales patterns. Operational outcome
 
 ---
 
-## 🧪 Data Quality & Automated Testing
+## ðŸ§ª Data Quality & Automated Testing
 
 The repository includes automated tests using Pytest.
 
@@ -466,7 +466,7 @@ A GitHub Actions workflow is included to run the test suite on repository update
 
 ---
 
-## 📁 Repository Structure
+## ðŸ“ Repository Structure
 
 The repository is organized into dedicated directories for data, ETL scripts, SQL analysis, automated testing, dashboards, and CI workflows.
 
@@ -485,6 +485,7 @@ flowchart TD
     A --> D["docs/"]
     D --> D1["blinkit_dashboard.pbix"]
     D --> D2["blinkit_dashboard.html"]
+    D --> D3["index.html"]
 
     A --> E["scripts/"]
     E --> E1["init_db.py"]
@@ -517,9 +518,10 @@ flowchart TD
 | `.github/workflows/ci.yml` | GitHub Actions CI workflow |
 | `docs/blinkit_dashboard.pbix` | Power BI report |
 | `docs/blinkit_dashboard.html` | Standalone interactive web dashboard |
+| `docs/index.html` | GitHub Pages entry point for the live web dashboard |
 ---
 
-## 🚀 Quickstart: Run the Project Locally
+## ðŸš€ Quickstart: Run the Project Locally
 
 ### Prerequisites
 
@@ -587,7 +589,7 @@ py -m pytest -v
 
 ---
 
-## 🔮 Potential Extensions
+## ðŸ”® Potential Extensions
 
 The current project provides a foundation for further analytical development.
 
@@ -605,7 +607,7 @@ These are potential extensions, not features currently claimed as implemented.
 
 ---
 
-## 👤 Author
+## ðŸ‘¤ Author
 
 **Ashutosh Tembhekar**
 
@@ -613,7 +615,7 @@ Data Analytics & Forward Deployed Engineering Portfolio
 
 Focused on building analytical data pipelines, relational data warehouses, and decision-ready business intelligence systems.
 
-**Technologies:** Python · PostgreSQL · SQL · Pandas · SQLAlchemy · Power BI · DAX · Chart.js
+**Technologies:** Python Â· PostgreSQL Â· SQL Â· Pandas Â· SQLAlchemy Â· Power BI Â· DAX Â· Chart.js
 
 [GitHub Profile](https://github.com/AshutoshTembhekar) | [LinkedIn](https://www.linkedin.com/in/ashutoshtembhekar/)
 
